@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420">
+  <defs>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE2B8"/><stop offset="0.55" stop-color="#F2B880"/><stop offset="1" stop-color="#E8735A"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E8735A"/><stop offset="1" stop-color="#F2B880"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.56" r="0.5" gradientTransform="translate(0.5 0.56) scale(0.42 1) translate(-0.5 -0.56)">
+      <stop offset="0" stop-color="#F2B880" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#E8735A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="above"><rect x="0" y="0" width="1280" height="236"/></clipPath>
+  </defs>
+  <rect width="1280" height="420" rx="28" fill="#0B0A0F"/>
+  <rect width="1280" height="420" rx="28" fill="url(#glow)"/>
+  <circle cx="640" cy="236" r="92" fill="url(#sun)" clip-path="url(#above)"/>
+  <rect x="550" y="256" width="180" height="13" rx="6.5" fill="url(#line)" opacity="0.95"/>
+  <rect x="573" y="283" width="134" height="13" rx="6.5" fill="url(#line)" opacity="0.6"/>
+  <rect x="597" y="310" width="86" height="13" rx="6.5" fill="url(#line)" opacity="0.32"/>
+  <text x="640" y="100" text-anchor="middle" font-family="Segoe UI Light, Segoe UI, Helvetica Neue, Arial, sans-serif" font-weight="300" font-size="56" letter-spacing="22" fill="#F4F1EC">AFTERGLOW</text>
+  <text x="640" y="376" text-anchor="middle" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="22" letter-spacing="1" fill="#F4F1EC" fill-opacity="0.62">Turn your phone into your personal music frame.</text>
+</svg>

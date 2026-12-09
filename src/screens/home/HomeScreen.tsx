@@ -10,10 +10,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+import { PressableScale } from '@/components/common/PressableScale';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { FramePreview } from '@/components/dashboard/FramePreview';
 import { RecentStrip } from '@/components/dashboard/RecentStrip';
 import { selectActiveImage, useBackgroundStore } from '@/store/backgroundStore';
+import { usePlaybackStore } from '@/store/playbackStore';
 import { color, font, space, type } from '@/theme/tokens';
 
 /** Fit a frame with the screen's own aspect ratio into the available box. */
@@ -42,6 +46,18 @@ export function HomeScreen() {
   const setActive = useBackgroundStore((s) => s.setActive);
   const remove = useBackgroundStore((s) => s.remove);
 
+  const sourceId = usePlaybackStore((s) => s.sourceId);
+  const track = usePlaybackStore((s) => s.current.snapshot.track);
+  const playing = usePlaybackStore((s) => s.current.snapshot.state === 'playing');
+  const sourceLabel = usePlaybackStore((s) => s.current.sourceLabel);
+  const musicStatus = track
+    ? [track.title, track.artist, sourceLabel].filter(Boolean).join(' · ')
+    : sourceId === 'none'
+      ? 'Choose where your music comes from'
+      : sourceId === 'system'
+        ? 'Following your music app. Nothing playing yet.'
+        : 'Your songs on this phone. Nothing playing yet.';
+
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [error, setError] = useState<string | null>(null);
   const onPreviewLayout = useCallback((e: LayoutChangeEvent) => {
@@ -68,19 +84,22 @@ export function HomeScreen() {
         />
       ) : null}
 
-      <View
+      <PressableScale
+        onPress={() => router.push('/music')}
+        pressedScale={0.985}
         style={styles.sourceRow}
-        accessible
-        accessibilityLabel="Music and lyrics. Coming in the next update."
+        accessibilityRole="button"
+        accessibilityLabel={`Music and lyrics. ${musicStatus}`}
       >
-        <View style={styles.sourceDot} />
+        <View style={[styles.sourceDot, playing && styles.sourceDotOn]} />
         <View style={styles.sourceText}>
           <Text style={styles.sourceTitle}>Music & lyrics</Text>
-          <Text style={styles.sourceSub}>
-            Coming in the next update. The photo frame works now.
+          <Text style={styles.sourceSub} numberOfLines={1}>
+            {musicStatus}
           </Text>
         </View>
-      </View>
+        <Ionicons name="chevron-forward" size={18} color={color.textSecondary} />
+      </PressableScale>
 
       {error ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
@@ -161,6 +180,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: color.borderControl,
   },
+  sourceDotOn: { backgroundColor: color.action, borderColor: color.action },
   sourceText: { flex: 1, gap: 2 },
   sourceTitle: { ...type.label, color: color.text },
   sourceSub: { ...type.caption, color: color.textSecondary },

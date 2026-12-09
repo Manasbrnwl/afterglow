@@ -31,6 +31,7 @@ export const font = {
   display: 'Fraunces_300Light',
   displayItalic: 'Fraunces_300Light_Italic',
   lyric: 'Fraunces_400Regular',
+  lyricStrong: 'Fraunces_600SemiBold',
   ui: 'Manrope_500Medium',
   uiStrong: 'Manrope_700Bold',
 } as const;
@@ -46,6 +47,8 @@ export const motion = {
   lyricCycleMs: 3800,
   lyricFadeMs: 700,
   controlsAutoHideMs: 4000,
+  /** Auto-hide delay after the user has interacted with the controls. */
+  controlsLingerMs: 8000,
 } as const;
 
 export const type = {

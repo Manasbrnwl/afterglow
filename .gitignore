@@ -45,3 +45,6 @@ yarn-error.*
 
 # duet QA runs (may contain personal photos)
 runs/
+
+# Generated QA audio (scripts/make-demo-audio.js)
+qa/fixtures/*.wav

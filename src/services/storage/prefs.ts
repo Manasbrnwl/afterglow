@@ -4,6 +4,7 @@ import { kv } from './mmkv';
 const KEYS = {
   onboardingDone: 'onboarding.done',
   activeImageId: 'background.activeId',
+  musicSource: 'music.source',
 } as const;
 
 export const prefs = {
@@ -14,4 +15,9 @@ export const prefs = {
     if (id === null) kv.remove(KEYS.activeImageId);
     else kv.set(KEYS.activeImageId, id);
   },
+  getMusicSource: (): 'none' | 'local' | 'system' => {
+    const v = kv.getString(KEYS.musicSource);
+    return v === 'local' || v === 'system' ? v : 'none';
+  },
+  setMusicSource: (v: 'none' | 'local' | 'system'): void => kv.set(KEYS.musicSource, v),
 };

@@ -2,6 +2,7 @@ import {
   Fraunces_300Light,
   Fraunces_300Light_Italic,
   Fraunces_400Regular,
+  Fraunces_600SemiBold,
 } from '@expo-google-fonts/fraunces';
 import { Manrope_500Medium, Manrope_700Bold } from '@expo-google-fonts/manrope';
 import { useFonts } from 'expo-font';
@@ -13,6 +14,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useBackgroundStore } from '@/store/backgroundStore';
+import { useLibraryStore } from '@/store/libraryStore';
+import { useLyricsStore } from '@/store/lyricsStore';
+import { initPlayback, usePlaybackStore } from '@/store/playbackStore';
 import { color } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
@@ -22,6 +26,7 @@ export default function RootLayout() {
     Fraunces_300Light,
     Fraunces_300Light_Italic,
     Fraunces_400Regular,
+    Fraunces_600SemiBold,
     Manrope_500Medium,
     Manrope_700Bold,
   });
@@ -30,6 +35,15 @@ export default function RootLayout() {
 
   useEffect(() => {
     load();
+    useLibraryStore.getState().load();
+    useLyricsStore.getState().loadLibrary();
+    initPlayback();
+    // Lyrics follow whatever track is playing, from any source.
+    return usePlaybackStore.subscribe((s, prev) => {
+      if (s.current.snapshot.track?.id !== prev.current.snapshot.track?.id) {
+        useLyricsStore.getState().syncTo(s.current.snapshot.track);
+      }
+    });
   }, [load]);
 
   const ready = (fontsLoaded || fontError !== null) && loaded;
@@ -50,6 +64,7 @@ export default function RootLayout() {
             animation: 'fade',
           }}
         >
+          <Stack.Screen name="music" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen
             name="display"
             options={{

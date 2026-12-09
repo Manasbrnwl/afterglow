@@ -73,6 +73,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
+    [
+      'expo-audio',
+      {
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        enableBackgroundPlayback: true,
+      },
+    ],
     'expo-screen-orientation',
     [
       'expo-build-properties',

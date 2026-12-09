@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Dimensions, PixelRatio } from 'react-native';
 
 import type { BackgroundImage } from '@/types/image';
+import { newId } from '@/utils/id';
 
 import { BLUR_LONG_SIDE, displayLongSide, fitLongSide, THUMB_LONG_SIDE } from './derivativeSizes';
 
@@ -18,10 +19,6 @@ function imagesDir(): Directory {
   const dir = new Directory(Paths.document, 'images');
   if (!dir.exists) dir.create({ intermediates: true });
   return dir;
-}
-
-function newId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 async function renderTo(

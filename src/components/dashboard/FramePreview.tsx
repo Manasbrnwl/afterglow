@@ -22,7 +22,9 @@ interface Props {
  * to pick one.
  */
 export function FramePreview({ image, width, height, onChoosePhoto }: Props) {
-  const lyricSize = Math.max(14, Math.round(width / 17));
+  // Scale with the shorter side so landscape previews do not get giant text.
+  const shortSide = Math.min(width, height);
+  const lyricSize = Math.max(14, Math.round(shortSide / 17));
 
   if (!image) {
     return (
@@ -68,7 +70,7 @@ export function FramePreview({ image, width, height, onChoosePhoto }: Props) {
         locations={[0.45, 1]}
         style={StyleSheet.absoluteFill}
       />
-      <View style={[styles.lyrics, { padding: Math.round(width * 0.08) }]}>
+      <View style={[styles.lyrics, { padding: Math.round(shortSide * 0.08) }]}>
         <LyricDrift fontSize={lyricSize} />
       </View>
     </View>

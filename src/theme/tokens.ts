@@ -1,37 +1,61 @@
 /**
- * Design tokens for configuration screens (dark, cinematic).
- * The dashboard itself is chrome-free; only lyrics and controls use these.
- * Final palette and typography are set during the Phase 1 design pass.
+ * AFTERGLOW design tokens.
+ * Feel: cinematic, warm, quiet. Not: a gadget dashboard.
+ * Seed: ember dusk (#F2B880): the light after sunset, matching the brand mark.
+ *
+ * Contrast (WCAG 2.x), checked on `bg`:
+ *   text          #F4F1EC  17.6:1
+ *   textSecondary ~#9C9995  6.6:1
+ *   onAction on action      10.2:1
+ *   textFaint is decorative / disabled only.
  */
 export const color = {
   bg: '#0B0A0F',
   surface: '#15131B',
   surfaceRaised: '#1E1B26',
-  border: 'rgba(255,255,255,0.08)',
+  borderSubtle: 'rgba(255,255,255,0.08)',
+  borderControl: 'rgba(244,241,236,0.38)',
   text: '#F4F1EC',
-  textMuted: 'rgba(244,241,236,0.62)',
+  textSecondary: 'rgba(244,241,236,0.62)',
   textFaint: 'rgba(244,241,236,0.38)',
-  accent: '#F2B880',
-  danger: '#FF6B6B',
-  scrim: 'rgba(0,0,0,0.45)',
+  action: '#F2B880',
+  actionPressed: '#E6A86C',
+  onAction: '#241307',
+  signature: '#E8735A',
+  danger: '#FF8A7A',
+  scrim: 'rgba(5,4,8,0.55)',
+} as const;
+
+/** Lyrics and display moments use Fraunces; controls use Manrope. */
+export const font = {
+  display: 'Fraunces_300Light',
+  displayItalic: 'Fraunces_300Light_Italic',
+  lyric: 'Fraunces_400Regular',
+  ui: 'Manrope_500Medium',
+  uiStrong: 'Manrope_700Bold',
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
-export const radius = { sm: 8, md: 14, lg: 22, pill: 999 } as const;
+export const radius = { sm: 10, md: 16, lg: 28, pill: 999 } as const;
 
 export const motion = {
-  /** Controls overlay fade in/out. */
+  pressMs: 100,
   controlsFadeMs: 220,
-  /** Background image crossfade when the photo changes. */
-  imageCrossfadeMs: 450,
-  /** Default auto-hide delay for dashboard controls. */
+  imageCrossfadeMs: 350,
+  lyricCycleMs: 3800,
+  lyricFadeMs: 700,
   controlsAutoHideMs: 4000,
 } as const;
 
 export const type = {
-  display: { fontSize: 34, lineHeight: 40, letterSpacing: -0.5 },
-  title: { fontSize: 22, lineHeight: 28, letterSpacing: -0.2 },
-  body: { fontSize: 16, lineHeight: 22 },
-  caption: { fontSize: 13, lineHeight: 18 },
+  display: { fontFamily: font.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.4 },
+  title: { fontFamily: font.display, fontSize: 24, lineHeight: 30 },
+  lyric: { fontFamily: font.lyric, fontSize: 20, lineHeight: 28 },
+  body: { fontFamily: font.ui, fontSize: 16, lineHeight: 23 },
+  label: { fontFamily: font.uiStrong, fontSize: 16, lineHeight: 20 },
+  caption: { fontFamily: font.ui, fontSize: 13, lineHeight: 18 },
 } as const;
+
+/** Minimum touch target (48dp Android / 44pt iOS). */
+export const touchTarget = 48;

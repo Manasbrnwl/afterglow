@@ -81,6 +81,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         ios: { deploymentTarget: '16.4' },
       },
     ],
+    './plugins/withWindowsLongPathCMake',
   ],
 
   experiments: {

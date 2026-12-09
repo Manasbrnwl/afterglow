@@ -25,6 +25,14 @@ It is a digital art frame that happens to know the words, not a conventional mus
 
 Which music integrations are possible on each platform, and why (Spotify and YouTube Music limits included), is set out in [docs/ARCHITECTURE.md §1](docs/ARCHITECTURE.md#1-feasibility-analysis-read-this-first).
 
+## Screenshots
+
+| Onboarding (Android) |
+|---|
+| <img src="docs/screenshots/onboarding-android.png" width="280" alt="Onboarding screen: sunset logo, a drifting sample lyric, the headline and a Choose a photo button"> |
+
+More screens will be added as each phase lands.
+
 ## Stack
 
 Expo SDK 58 (development builds, not Expo Go), React Native 0.88, TypeScript (strict), Expo Router, Reanimated 4, Gesture Handler, Zustand, MMKV, expo-sqlite.
@@ -90,7 +98,7 @@ modules/          Local Expo native modules (Kotlin + Swift), added in later pha
 
 - `com.afterglow.app` in [app.config.ts](app.config.ts) is a placeholder bundle ID. Pick the final one before the first store upload.
 - The debug manifest includes `SYSTEM_ALERT_WINDOW` (dev tooling). Add it to `android.blockedPermissions` for release builds.
-- The project lives in a OneDrive folder. Exclude `node_modules/`, `android/` and `.expo/` from OneDrive sync (or move the repo outside OneDrive). Syncing them slows builds and can lock files mid-build.
+- **Windows: keep the clone at a short path** (e.g. `C:\dev\afterglow`) and outside OneDrive. The native C++ build (Reanimated worklets) creates paths longer than the 260-character Windows limit that the Android SDK's bundled ninja can handle, so builds under deep folders such as `OneDrive\Documents\…` fail.
 
 ## Brand assets
 

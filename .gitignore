@@ -48,3 +48,8 @@ runs/
 
 # Generated QA audio (scripts/make-demo-audio.js)
 qa/fixtures/*.wav
+
+# Native build output of local modules
+modules/*/android/build/
+modules/*/android/.cxx/
+modules/*/android/.gradle/

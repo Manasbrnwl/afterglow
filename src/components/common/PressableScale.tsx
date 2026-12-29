@@ -10,6 +10,7 @@ import Animated, {
 import { motion } from '@/theme/tokens';
 
 const easeOut = Easing.bezier(0.23, 1, 0.32, 1);
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type Props = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle>;
@@ -18,8 +19,8 @@ type Props = Omit<PressableProps, 'style'> & {
 };
 
 /**
- * Plain Pressable (owns layout, styling and touch handling) inside an
- * Animated.View that only applies the press-down scale on the UI thread.
+ * Pressable with a quick press-down scale on the UI thread. The caller's
+ * style (including flex/margins) applies to the pressable itself.
  */
 export function PressableScale({
   style,
@@ -37,19 +38,17 @@ export function PressableScale({
   };
 
   return (
-    <Animated.View style={animated}>
-      <Pressable
-        {...rest}
-        style={style}
-        onPressIn={(e) => {
-          to(pressedScale);
-          onPressIn?.(e);
-        }}
-        onPressOut={(e) => {
-          to(1);
-          onPressOut?.(e);
-        }}
-      />
-    </Animated.View>
+    <AnimatedPressable
+      {...rest}
+      style={[style, animated]}
+      onPressIn={(e) => {
+        to(pressedScale);
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        to(1);
+        onPressOut?.(e);
+      }}
+    />
   );
 }

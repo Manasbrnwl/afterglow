@@ -1,4 +1,3 @@
-/* global require, process, console */
 // Usage: node scripts/make-demo-audio.js "qa/fixtures/AFTERGLOW Demo - Evening Light.wav"
 // Pairs with the .lrc fixture next to it. The WAV is git-ignored (regenerate it).
 // Synthesizes a 48 s, 22.05 kHz mono WAV: a slow, soft arpeggio. Original, no samples.

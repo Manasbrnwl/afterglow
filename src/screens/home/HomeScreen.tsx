@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { IconButton } from '@/components/common/IconButton';
 import { PressableScale } from '@/components/common/PressableScale';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { FramePreview } from '@/components/dashboard/FramePreview';
@@ -19,18 +20,7 @@ import { RecentStrip } from '@/components/dashboard/RecentStrip';
 import { selectActiveImage, useBackgroundStore } from '@/store/backgroundStore';
 import { usePlaybackStore } from '@/store/playbackStore';
 import { color, font, space, type } from '@/theme/tokens';
-
-/** Fit a frame with the screen's own aspect ratio into the available box. */
-function fitFrame(box: { w: number; h: number }, aspect: number) {
-  if (box.w <= 0 || box.h <= 0) return { width: 0, height: 0 };
-  let height = box.h;
-  let width = height * aspect;
-  if (width > box.w) {
-    width = box.w;
-    height = width / aspect;
-  }
-  return { width: Math.floor(width), height: Math.floor(height) };
-}
+import { fitFrame } from '@/utils/fitFrame';
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -91,11 +81,32 @@ export function HomeScreen() {
         accessibilityRole="button"
         accessibilityLabel={`Music and lyrics. ${musicStatus}`}
       >
-        <View style={[styles.sourceDot, playing && styles.sourceDotOn]} />
+        <View style={styles.iconSlot}>
+          <View style={[styles.sourceDot, playing && styles.sourceDotOn]} />
+        </View>
         <View style={styles.sourceText}>
           <Text style={styles.sourceTitle}>Music & lyrics</Text>
           <Text style={styles.sourceSub} numberOfLines={1}>
             {musicStatus}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={color.textSecondary} />
+      </PressableScale>
+
+      <PressableScale
+        onPress={() => router.push('/customize')}
+        pressedScale={0.985}
+        style={styles.customRow}
+        accessibilityRole="button"
+        accessibilityLabel="Customize display. Lyric style, layout and photo."
+      >
+        <View style={styles.iconSlot}>
+          <Ionicons name="color-palette-outline" size={18} color={color.textSecondary} />
+        </View>
+        <View style={styles.sourceText}>
+          <Text style={styles.sourceTitle}>Customize display</Text>
+          <Text style={styles.sourceSub} numberOfLines={1}>
+            Lyric style, layout, photo and presets
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={color.textSecondary} />
@@ -129,7 +140,17 @@ export function HomeScreen() {
     >
       <View style={[styles.body, landscape && styles.bodyLandscape]}>
         <View style={styles.previewCol}>
-          {!landscape ? <Text style={styles.wordmark}>AFTERGLOW</Text> : null}
+          {!landscape ? (
+            <View style={styles.headRow}>
+              <Text style={styles.wordmark}>AFTERGLOW</Text>
+              <IconButton
+                icon="settings-outline"
+                label="Settings"
+                size={22}
+                onPress={() => router.push('/settings')}
+              />
+            </View>
+          ) : null}
           <View style={styles.previewBox} onLayout={onPreviewLayout}>
             {frame.width > 0 ? (
               <FramePreview
@@ -144,7 +165,15 @@ export function HomeScreen() {
 
         {landscape ? (
           <ScrollView style={styles.sideCol} contentContainerStyle={styles.sideContent}>
-            <Text style={styles.wordmark}>AFTERGLOW</Text>
+            <View style={styles.headRow}>
+              <Text style={styles.wordmark}>AFTERGLOW</Text>
+              <IconButton
+                icon="settings-outline"
+                label="Settings"
+                size={22}
+                onPress={() => router.push('/settings')}
+              />
+            </View>
             {panel}
           </ScrollView>
         ) : (
@@ -163,6 +192,9 @@ const styles = StyleSheet.create({
   previewBox: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   sideCol: { width: 340, flexGrow: 0 },
   sideContent: { gap: space.xl, flexGrow: 1, justifyContent: 'center' },
+  iconSlot: { width: 20, alignItems: 'center' },
+  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  customRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: -space.sm },
   wordmark: { fontFamily: font.display, fontSize: 17, letterSpacing: 5, color: color.text },
   panel: { gap: space.xl },
   sourceRow: {

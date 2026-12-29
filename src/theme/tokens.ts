@@ -36,6 +36,17 @@ export const font = {
   uiStrong: 'Manrope_700Bold',
 } as const;
 
+/** Font file for a lyric family + weight (all are loaded in the root layout). */
+export function lyricFontFamily(
+  family: 'serif' | 'serifItalic' | 'sans',
+  weight: 'regular' | 'bold',
+): string {
+  if (family === 'sans') return weight === 'bold' ? 'Manrope_700Bold' : 'Manrope_500Medium';
+  if (family === 'serifItalic')
+    return weight === 'bold' ? 'Fraunces_600SemiBold_Italic' : 'Fraunces_400Regular_Italic';
+  return weight === 'bold' ? 'Fraunces_600SemiBold' : 'Fraunces_400Regular';
+}
+
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
 export const radius = { sm: 10, md: 16, lg: 28, pill: 999 } as const;

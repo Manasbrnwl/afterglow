@@ -4,6 +4,7 @@ import { localProvider } from '@/services/music/providers/localProvider';
 import { systemProvider } from '@/services/music/providers/systemProvider';
 import type { Capability, MusicProvider, ProviderState, SourceId } from '@/services/music/types';
 import { prefs } from '@/services/storage/prefs';
+import { useLibraryStore } from '@/store/libraryStore';
 import type { LocalTrack } from '@/types/music';
 import { IDLE_SNAPSHOT } from '@/types/playback';
 
@@ -68,11 +69,23 @@ export const usePlaybackStore = create<PlaybackStore>((set, get) => {
   };
 });
 
-/** Restores the last source on launch. */
+/** Restores the last source on launch, and the last local song (paused). */
 export function initPlayback(): void {
   const saved = prefs.getMusicSource();
-  if (saved !== 'none') usePlaybackStore.getState().setSource(saved);
+  if (saved === 'none') return;
+  usePlaybackStore.getState().setSource(saved);
+  if (saved !== 'local') return;
+  const tracks = useLibraryStore.getState().tracks;
+  const index = tracks.findIndex((t) => t.id === prefs.getLastLocalTrack());
+  if (index >= 0) void localProvider.prepareQueue(tracks, index);
 }
+
+/** Remember the local song so it can be restored next launch. */
+usePlaybackStore.subscribe((s, prev) => {
+  const id = s.current.snapshot.track?.id;
+  if (s.sourceId === 'local' && id && id !== prev.current.snapshot.track?.id)
+    prefs.setLastLocalTrack(id);
+});
 
 /** Re-attach the system source after the user returns from granting access. */
 export function refreshSystemSource(): void {

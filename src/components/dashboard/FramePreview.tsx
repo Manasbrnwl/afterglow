@@ -1,10 +1,14 @@
 import { Image } from 'expo-image';
+
+import { BackgroundLayer } from '@/components/dashboard/BackgroundLayer';
+import { LyricsLayer } from '@/components/lyrics/LyricsLayer';
+import { SAMPLE_SYNCED } from '@/constants/sampleLyrics';
+import { useDisplayStore } from '@/store/displayStore';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PressableScale } from '@/components/common/PressableScale';
-import { LyricDrift } from '@/components/lyrics/LyricDrift';
-import { color, font, motion, radius, space, type } from '@/theme/tokens';
+import { color, font, radius, space, type } from '@/theme/tokens';
 import type { BackgroundImage } from '@/types/image';
 
 const MARK = require('../../../assets/android-icon-foreground.png');
@@ -22,10 +26,6 @@ interface Props {
  * to pick one.
  */
 export function FramePreview({ image, width, height, onChoosePhoto }: Props) {
-  // Scale with the shorter side so landscape previews do not get giant text.
-  const shortSide = Math.min(width, height);
-  const lyricSize = Math.max(14, Math.round(shortSide / 17));
-
   if (!image) {
     return (
       <PressableScale
@@ -51,28 +51,39 @@ export function FramePreview({ image, width, height, onChoosePhoto }: Props) {
     );
   }
 
+  return <FilledPreview image={image} width={width} height={height} />;
+}
+
+/** Shows the photo and lyrics exactly as the display will, in miniature. */
+function FilledPreview({
+  image,
+  width,
+  height,
+}: {
+  image: BackgroundImage;
+  width: number;
+  height: number;
+}) {
+  const style = useDisplayStore((s) => s.style);
   return (
     <View
       style={[styles.frame, { width, height }]}
       accessible
       accessibilityLabel="Preview of your music frame"
     >
-      <Image
-        source={{ uri: image.fileUri }}
-        recyclingKey={image.id}
-        placeholder={{ uri: image.blurUri }}
-        contentFit="cover"
-        transition={motion.imageCrossfadeMs}
-        style={StyleSheet.absoluteFill}
-      />
+      <BackgroundLayer image={image} frameW={width} frameH={height} photo={style.photo} />
       <LinearGradient
-        colors={['transparent', 'rgba(5,4,8,0.62)']}
+        colors={['transparent', 'rgba(5,4,8,0.5)']}
         locations={[0.45, 1]}
         style={StyleSheet.absoluteFill}
       />
-      <View style={[styles.lyrics, { padding: Math.round(shortSide * 0.08) }]}>
-        <LyricDrift fontSize={lyricSize} />
-      </View>
+      <LyricsLayer
+        lyrics={SAMPLE_SYNCED}
+        index={1}
+        style={style.lyrics}
+        frameW={width}
+        frameH={height}
+      />
     </View>
   );
 }
@@ -85,7 +96,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.borderSubtle,
   },
-  lyrics: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   emptyBody: {
     flex: 1,
     alignItems: 'center',

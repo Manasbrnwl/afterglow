@@ -5,6 +5,7 @@ const KEYS = {
   onboardingDone: 'onboarding.done',
   activeImageId: 'background.activeId',
   musicSource: 'music.source',
+  lastLocalTrack: 'music.lastLocalTrack',
 } as const;
 
 export const prefs = {
@@ -20,4 +21,6 @@ export const prefs = {
     return v === 'local' || v === 'system' ? v : 'none';
   },
   setMusicSource: (v: 'none' | 'local' | 'system'): void => kv.set(KEYS.musicSource, v),
+  getLastLocalTrack: (): string | null => kv.getString(KEYS.lastLocalTrack) ?? null,
+  setLastLocalTrack: (id: string): void => kv.set(KEYS.lastLocalTrack, id),
 };

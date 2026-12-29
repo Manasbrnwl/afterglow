@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!--
+      Exists only so the user can grant Notification Access, which Android
+      requires before an app may read other apps' media sessions
+      (MediaSessionManager.getActiveSessions). It never reads notifications.
+    -->
+    <service
+      android:name="expo.modules.afterglowmediasessions.AfterglowNotificationListener"
+      android:exported="true"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

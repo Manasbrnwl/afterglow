@@ -154,11 +154,20 @@ qa/fixtures/      Original test lyrics; scripts/make-demo-audio.js synthesises t
 
 ## Brand assets
 
-| | |
-|---|---|
-| <img src="assets/brand/logo-mark.png" width="96" alt="AFTERGLOW logo mark"> | Logo mark: a sun setting on the horizon, its reflection drawn as fading lyric lines. Sources are in [assets/brand/](assets/brand/) (SVG); the app icons in `assets/` are rendered from them. |
+<p align="center"><img src="assets/brand/logo-sheet.png" width="720" alt="AFTERGLOW logo: horizontal and stacked lockups on dark and light backgrounds"></p>
 
-Palette: background `#0B0A0F` · glow `#F2B880` · ember `#E8735A` · text `#F4F1EC`.
+The mark is a sun setting on the horizon, its reflection drawn as fading lyric lines; in the horizontal lockup the name sits on that horizon. The wordmark is Fraunces Light, converted to outlines so the files need no font.
+
+| File | Use |
+|---|---|
+| [logo-horizontal-on-dark.svg](assets/brand/logo-horizontal-on-dark.svg) · [.png](assets/brand/logo-horizontal-on-dark.png) | Main logo on dark backgrounds |
+| [logo-horizontal-on-light.svg](assets/brand/logo-horizontal-on-light.svg) · [.png](assets/brand/logo-horizontal-on-light.png) | Main logo on light backgrounds (deeper colours) |
+| [logo-stacked-on-dark.svg](assets/brand/logo-stacked-on-dark.svg) · [.png](assets/brand/logo-stacked-on-dark.png) | Square-ish spaces, dark |
+| [logo-stacked-on-light.svg](assets/brand/logo-stacked-on-light.svg) · [.png](assets/brand/logo-stacked-on-light.png) | Square-ish spaces, light |
+| [logo-horizontal-mono-white.svg](assets/brand/logo-horizontal-mono-white.svg) · [mono-black](assets/brand/logo-horizontal-mono-black.svg) | One-colour use: watermarks, print, embossing |
+| [logo-mark.svg](assets/brand/logo-mark.svg) | The app icon |
+
+Palette: background `#0B0A0F` · glow `#F2B880` · ember `#E8735A` · text `#F4F1EC`. Regenerate the lockups with [scripts/make-logo.js](scripts/make-logo.js).
 
 ## License
 

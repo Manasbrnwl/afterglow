@@ -57,20 +57,36 @@ export function Slider({ label, value, min, max, step, onChange, format }: Props
     frac.set(Math.min(1, Math.max(0, (x - THUMB / 2) / (w - THUMB))));
   };
 
+  const commit = () => {
+    'worklet';
+    const v = snap(min + frac.get() * (max - min), min, max, step);
+    frac.set(withTiming((v - min) / (max - min), { duration: 120 }));
+    scheduleOnRN(onChange, v);
+  };
+
+  // Change only on a deliberate sideways drag or a tap: a finger that lands
+  // on the slider while scrolling the page must not move it.
   const pan = Gesture.Pan()
-    .activeOffsetX([-4, 4])
-    .failOffsetY([-12, 12])
-    .onBegin((e) => {
+    .activeOffsetX([-6, 6])
+    .failOffsetY([-10, 10])
+    .onStart((e) => {
       active.set(true);
       setFromX(e.x);
     })
     .onChange((e) => setFromX(e.x))
     .onFinalize(() => {
-      const v = snap(min + frac.get() * (max - min), min, max, step);
-      frac.set(withTiming((v - min) / (max - min), { duration: 120 }));
+      if (!active.get()) return;
       active.set(false);
-      scheduleOnRN(onChange, v);
+      commit();
     });
+  const tap = Gesture.Tap()
+    .maxDistance(8)
+    .onEnd((e, success) => {
+      if (!success) return;
+      setFromX(e.x);
+      commit();
+    });
+  const gesture = Gesture.Race(pan, tap);
 
   const thumb = useAnimatedStyle(() => ({
     transform: [
@@ -96,7 +112,7 @@ export function Slider({ label, value, min, max, step, onChange, format }: Props
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.value}>{shown}</Text>
       </View>
-      <GestureDetector gesture={pan}>
+      <GestureDetector gesture={gesture}>
         <View
           onLayout={onLayout}
           style={styles.hit}

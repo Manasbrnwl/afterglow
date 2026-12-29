@@ -41,6 +41,14 @@ import { fitFrame } from '@/utils/fitFrame';
 
 type Tab = 'text' | 'layout' | 'photo' | 'presets';
 
+/** One-tap angles for a phone standing sideways or upside down. */
+const QUICK_ROTATIONS = [
+  { value: 0, label: 'Level' },
+  { value: 90, label: '90°' },
+  { value: 180, label: '180°' },
+  { value: -90, label: '−90°' },
+] as const;
+
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const MODE_HELP: Record<LyricMode, string> = {
   synced:
@@ -296,6 +304,11 @@ export function CustomizeScreen() {
             step={5}
             format={(v) => (v === 0 ? 'Level' : `${v > 0 ? '+' : ''}${v}°`)}
             onChange={(rotation) => setLyrics({ rotation })}
+          />
+          <Segmented
+            value={l.rotation}
+            onChange={(rotation) => setLyrics({ rotation })}
+            options={QUICK_ROTATIONS}
           />
           <View style={styles.inline}>
             <Text style={[styles.help, styles.flex]}>

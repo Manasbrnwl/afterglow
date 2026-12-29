@@ -20,6 +20,7 @@ export const LIMITS = {
   backdrop: [0, 0.8],
   lineSpacing: [1.1, 2],
   upcoming: [0, 5],
+  rotation: [-180, 180],
   brightness: [0.3, 1],
   blur: [0, 1],
 } as const satisfies Record<string, readonly [number, number]>;
@@ -52,6 +53,7 @@ export const DEFAULT_LYRICS: LyricStyle = {
   lineSpacing: 1.35,
   upcoming: 2,
   mode: 'synced',
+  rotation: 0,
 };
 
 export const DEFAULT_PHOTO: PhotoStyle = { brightness: 1, blur: 0 };
@@ -182,6 +184,7 @@ export function sanitizeStyle(input: unknown): DisplayStyle {
       lineSpacing: num(l.lineSpacing, d.lineSpacing, LIMITS.lineSpacing),
       upcoming: Math.round(num(l.upcoming, d.upcoming, LIMITS.upcoming)),
       mode: oneOf(l.mode, MODES, d.mode),
+      rotation: Math.round(num(l.rotation, d.rotation, LIMITS.rotation)),
     },
     photo: {
       brightness: num(p.brightness, DEFAULT_PHOTO.brightness, LIMITS.brightness),

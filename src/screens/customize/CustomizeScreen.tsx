@@ -288,6 +288,15 @@ export function CustomizeScreen() {
             format={pct}
             onChange={(width) => setLyrics({ width })}
           />
+          <Slider
+            label="Rotation"
+            value={l.rotation}
+            min={LIMITS.rotation[0]}
+            max={LIMITS.rotation[1]}
+            step={5}
+            format={(v) => (v === 0 ? 'Level' : `${v > 0 ? '+' : ''}${v}°`)}
+            onChange={(rotation) => setLyrics({ rotation })}
+          />
           <View style={styles.inline}>
             <Text style={[styles.help, styles.flex]}>
               Drag the lyrics in the preview to place them anywhere.
@@ -295,7 +304,12 @@ export function CustomizeScreen() {
             <TextButton
               label="Reset"
               onPress={() =>
-                setLyrics({ x: DEFAULT_LYRICS.x, y: DEFAULT_LYRICS.y, width: DEFAULT_LYRICS.width })
+                setLyrics({
+                  x: DEFAULT_LYRICS.x,
+                  y: DEFAULT_LYRICS.y,
+                  width: DEFAULT_LYRICS.width,
+                  rotation: 0,
+                })
               }
             />
           </View>

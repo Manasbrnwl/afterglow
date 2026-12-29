@@ -23,7 +23,7 @@ It is a digital art frame that happens to know the words, not a conventional mus
 **Lyrics**
 - Import `.lrc` files (timed) or plain `.txt` (scrolled by hand). Lyrics are matched to songs by title and artist, and a ±0.5 s timing nudge is saved per song
 - Three display modes: **Synced** (a few lines, the current one larger, gliding up), **Highlighted** (a page of lines with the current one lit) and **Manual** (all lines, scrolled by hand; it follows the song again after a pause)
-- Customize with a live preview: drag the lyrics anywhere; font (serif, italic, sans), weight, size, colour, opacity, shadow, a background panel, line spacing, alignment, width and number of lines
+- Customize with a live preview: drag the lyrics anywhere and rotate them (any angle, e.g. vertical or upside down for an unusual stand); font (serif, italic, sans), weight, size, colour, opacity, shadow, a background panel, line spacing, alignment, width and number of lines
 - Presets: five built in (Classic, Poster, Quiet, Cinema, Page), plus your own saved looks
 
 **Music**

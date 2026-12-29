@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { placeBlock } from '@/services/display/placement';
 import { baseLyricSize, LIMITS } from '@/services/display/style';
 import { color } from '@/theme/tokens';
 import type { LyricStyle } from '@/types/display';
@@ -65,12 +66,26 @@ export function LyricsLayer({
   const zero = useSharedValue(0);
   const liftValue = lift ?? zero;
 
+  const rotation = style.rotation;
   const positioned = useAnimatedStyle(() => {
-    const left = Math.min(frameW - pad - blockW, Math.max(pad, fx.get() * frameW - blockW / 2));
-    const highest = Math.max(pad, frameH - Math.max(pad, topInset) - blockH.get());
-    const bottom = Math.min(highest, Math.max(pad, (1 - fy.get()) * frameH));
+    const { translateX, translateY, scale } = placeBlock(
+      fx.get(),
+      fy.get(),
+      blockW,
+      blockH.get(),
+      rotation,
+      frameW,
+      frameH,
+      pad,
+      topInset,
+    );
     return {
-      transform: [{ translateX: left }, { translateY: -bottom + liftValue.get() }],
+      transform: [
+        { translateX },
+        { translateY: translateY + liftValue.get() },
+        { rotate: `${rotation}deg` },
+        { scale },
+      ],
       borderColor: dragging.get()
         ? color.action
         : onMove

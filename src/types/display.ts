@@ -30,6 +30,8 @@ export interface LyricStyle {
   /** Lines shown after the current one (synced) or page size helper (highlighted). */
   upcoming: number;
   mode: LyricMode;
+  /** Rotation of the lyrics block in degrees, clockwise; 0 = level. */
+  rotation: number;
 }
 
 export interface PhotoStyle {

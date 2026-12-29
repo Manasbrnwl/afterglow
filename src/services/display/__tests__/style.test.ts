@@ -42,3 +42,11 @@ describe('sanitizeFrame', () => {
     });
   });
 });
+
+describe('rotation', () => {
+  it('defaults to level, clamps and rounds', () => {
+    expect(sanitizeStyle({}).lyrics.rotation).toBe(0);
+    expect(sanitizeStyle({ lyrics: { rotation: 400 } }).lyrics.rotation).toBe(180);
+    expect(sanitizeStyle({ lyrics: { rotation: -12.6 } }).lyrics.rotation).toBe(-13);
+  });
+});

@@ -96,7 +96,38 @@ const files = {
   'logo-stacked-on-light.svg': stacked('sl', 'light', INK_DARK),
   'logo-horizontal-mono-white.svg': horizontal('mw', 'dark', '#FFFFFF', '#FFFFFF'),
   'logo-horizontal-mono-black.svg': horizontal('mb', 'dark', '#000000', '#000000'),
+  'logo-stacked-mono-white.svg': stacked('smw', 'dark', '#FFFFFF', '#FFFFFF'),
 };
+
+/** Places an SVG (by its viewBox) centred in a square canvas at `fraction` of its width. */
+function placeInSquare(svg, size, fraction, background) {
+  const [, , w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+  const scale = Math.min((size * fraction) / w, (size * fraction) / h);
+  const inner = svg
+    .replace(/<\?xml[^>]*>/, '')
+    .replace(/(<svg[^>]*?) width="[^"]*" height="[^"]*"/, '$1')
+    .replace(/<svg /, `<svg x="${(size - w * scale) / 2}" y="${(size - h * scale) / 2}" width="${w * scale}" height="${h * scale}" `);
+  const bg = background ? `<rect width="${size}" height="${size}" fill="${background}"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${bg}${inner}</svg>`;
+}
+
+/**
+ * App icons from the stacked lockup. Android adaptive layers keep the logo in
+ * the central safe zone (launchers crop to circles/squircles); the favicon
+ * stays the bare mark because text is unreadable at 48 px.
+ */
+async function makeIcons() {
+  const A = path.join(ROOT, 'assets');
+  const stackedDark = files['logo-stacked-on-dark.svg'];
+  const stackedMono = files['logo-stacked-mono-white.svg'];
+  const render = (svg, out) =>
+    sharp(Buffer.from(svg), { density: 144 }).resize(1024, 1024).png().toFile(path.join(A, out));
+  await render(placeInSquare(stackedDark, 1024, 0.72, '#0B0A0F'), 'icon.png');
+  await render(placeInSquare(stackedDark, 1024, 0.56), 'android-icon-foreground.png');
+  await render(placeInSquare(stackedMono, 1024, 0.56), 'android-icon-monochrome.png');
+  await render(placeInSquare(stackedDark, 1024, 0.9), 'splash-icon.png');
+  console.log('wrote icon.png, android-icon-foreground.png, android-icon-monochrome.png, splash-icon.png');
+}
 
 (async () => {
   for (const [name, svg] of Object.entries(files)) {
@@ -120,4 +151,6 @@ const files = {
     .composite(cells.map((input, i) => ({ input, left: (i % 2) * 800, top: Math.floor(i / 2) * 420 })))
     .png().toFile(path.join(OUT, 'logo-sheet.png'));
   console.log('wrote logo-sheet.png');
+
+  await makeIcons();
 })().catch((e) => { console.error(e); process.exit(1); });

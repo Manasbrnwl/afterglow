@@ -12,7 +12,7 @@ import { prefs } from '@/services/storage/prefs';
 import { useBackgroundStore } from '@/store/backgroundStore';
 import { color, font, space, type } from '@/theme/tokens';
 
-const MARK = require('../../../assets/android-icon-foreground.png');
+const MARK = require('../../../assets/brand/mark-transparent.png');
 
 export function OnboardingScreen() {
   const insets = useSafeAreaInsets();

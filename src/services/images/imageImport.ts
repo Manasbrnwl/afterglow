@@ -132,10 +132,53 @@ export function imageFileExists(img: BackgroundImage): boolean {
   return new File(img.fileUri).exists;
 }
 
-export function deleteImageFiles(id: string): void {
+/** Deletes a photo's stored copies (original names and any rotated versions). */
+export function deleteImageFiles(id: string, uris: readonly string[] = []): void {
   const dir = imagesDir();
-  for (const name of [`${id}.jpg`, `${id}_thumb.jpg`, `${id}_blur.jpg`]) {
-    const f = new File(dir, name);
-    if (f.exists) f.delete();
+  const files = [`${id}.jpg`, `${id}_thumb.jpg`, `${id}_blur.jpg`].map((n) => new File(dir, n));
+  for (const uri of uris) files.push(new File(uri));
+  for (const f of files) {
+    try {
+      if (f.exists) f.delete();
+    } catch {
+      // Already gone; nothing to clean up.
+    }
   }
+}
+
+async function rotateFile(
+  uri: string,
+  dest: File,
+  compress: number,
+): Promise<{ width: number; height: number }> {
+  const ref = await ImageManipulator.manipulate(uri).rotate(90).renderAsync();
+  const saved = await ref.saveAsync({ format: SaveFormat.JPEG, compress });
+  new File(saved.uri).moveSync(dest);
+  return { width: saved.width, height: saved.height };
+}
+
+/**
+ * Rotates a photo's stored copies 90° clockwise. Needed for photos whose
+ * gallery app keeps its rotation privately (e.g. a non-destructive edit),
+ * which no other app can read. New file names avoid stale image caches.
+ */
+export async function rotateImageFiles(img: BackgroundImage): Promise<BackgroundImage> {
+  const dir = imagesDir();
+  const v = Date.now().toString(36);
+  const display = new File(dir, `${img.id}_r${v}.jpg`);
+  const thumb = new File(dir, `${img.id}_r${v}_thumb.jpg`);
+  const blur = new File(dir, `${img.id}_r${v}_blur.jpg`);
+  const size = await rotateFile(img.fileUri, display, 0.9);
+  await rotateFile(img.thumbUri, thumb, 0.8);
+  await rotateFile(img.blurUri, blur, 0.7);
+  deleteImageFiles('', [img.fileUri, img.thumbUri, img.blurUri]);
+  return {
+    ...img,
+    fileUri: display.uri,
+    thumbUri: thumb.uri,
+    blurUri: blur.uri,
+    width: size.width,
+    height: size.height,
+    transform: { scale: 1, tx: 0, ty: 0 },
+  };
 }

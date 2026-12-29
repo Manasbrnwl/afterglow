@@ -86,6 +86,20 @@ export const imageRepository = {
     );
   },
 
+  replaceFiles(img: BackgroundImage): void {
+    getDb().runSync(
+      `UPDATE images SET file_uri = ?, thumb_uri = ?, blur_uri = ?, width = ?, height = ?,
+                         transform_json = ? WHERE id = ?`,
+      img.fileUri,
+      img.thumbUri,
+      img.blurUri,
+      img.width,
+      img.height,
+      JSON.stringify(img.transform),
+      img.id,
+    );
+  },
+
   touch(id: string, at: number): void {
     getDb().runSync('UPDATE images SET last_used_at = ? WHERE id = ?', at, id);
   },

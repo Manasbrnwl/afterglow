@@ -11,7 +11,7 @@ import { PressableScale } from '@/components/common/PressableScale';
 import { color, font, radius, space, type } from '@/theme/tokens';
 import type { BackgroundImage } from '@/types/image';
 
-const MARK = require('../../../assets/android-icon-foreground.png');
+const MARK = require('../../../assets/brand/mark-transparent.png');
 
 interface Props {
   image: BackgroundImage | null;

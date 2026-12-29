@@ -51,6 +51,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.READ_MEDIA_IMAGES',
       'android.permission.READ_MEDIA_VIDEO',
+      // Only Expo's developer overlay uses it; the debug manifest re-adds it.
+      'android.permission.SYSTEM_ALERT_WINDOW',
     ],
   },
 

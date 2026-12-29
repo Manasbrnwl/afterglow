@@ -27,8 +27,8 @@ function parseTransform(json: string): ImageTransform {
     const t = JSON.parse(json) as Partial<ImageTransform>;
     return {
       scale: typeof t.scale === 'number' && t.scale >= 1 ? t.scale : 1,
-      tx: typeof t.tx === 'number' ? t.tx : 0,
-      ty: typeof t.ty === 'number' ? t.ty : 0,
+      tx: typeof t.tx === 'number' ? Math.max(-1, Math.min(1, t.tx)) : 0,
+      ty: typeof t.ty === 'number' ? Math.max(-1, Math.min(1, t.ty)) : 0,
     };
   } catch {
     return DEFAULT_TRANSFORM;
@@ -74,6 +74,15 @@ export const imageRepository = {
       JSON.stringify(img.transform),
       img.lastUsedAt,
       img.createdAt,
+    );
+  },
+
+  setFraming(id: string, fit: ImageFit, transform: ImageTransform): void {
+    getDb().runSync(
+      'UPDATE images SET fit = ?, transform_json = ? WHERE id = ?',
+      fit,
+      JSON.stringify(transform),
+      id,
     );
   },
 

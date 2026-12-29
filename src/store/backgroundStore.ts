@@ -8,7 +8,7 @@ import {
 import type { ImportResult } from '@/services/images/imageImport';
 import { prefs } from '@/services/storage/prefs';
 import { imageRepository } from '@/services/storage/repositories/imageRepository';
-import type { BackgroundImage } from '@/types/image';
+import type { BackgroundImage, ImageFit, ImageTransform } from '@/types/image';
 
 interface BackgroundState {
   images: BackgroundImage[];
@@ -19,6 +19,7 @@ interface BackgroundState {
   importFromGallery: () => Promise<ImportResult>;
   setActive: (id: string) => void;
   remove: (id: string) => void;
+  setFraming: (id: string, fit: ImageFit, transform: ImageTransform) => void;
 }
 
 export const useBackgroundStore = create<BackgroundState>((set, get) => ({
@@ -67,6 +68,11 @@ export const useBackgroundStore = create<BackgroundState>((set, get) => ({
         .map((i) => (i.id === id ? { ...i, lastUsedAt: now } : i))
         .sort((a, b) => b.lastUsedAt - a.lastUsedAt),
     }));
+  },
+
+  setFraming: (id, fit, transform) => {
+    imageRepository.setFraming(id, fit, transform);
+    set((s) => ({ images: s.images.map((i) => (i.id === id ? { ...i, fit, transform } : i)) }));
   },
 
   remove: (id) => {

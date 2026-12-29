@@ -36,4 +36,11 @@ export const migrations: readonly string[] = [
      user_offset_ms INTEGER NOT NULL DEFAULT 0,
      created_at     INTEGER NOT NULL
    );`,
+  // v3: saved display presets
+  `CREATE TABLE IF NOT EXISTS presets (
+     id          TEXT PRIMARY KEY NOT NULL,
+     name        TEXT NOT NULL,
+     style_json  TEXT NOT NULL,
+     created_at  INTEGER NOT NULL
+   );`,
 ];

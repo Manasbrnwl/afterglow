@@ -1,6 +1,6 @@
 # AFTERGLOW — Architecture, Feasibility & Phase 1 Plan
 
-> Status: Phase 1 in progress; project scaffolded on Expo SDK 58 / RN 0.88 (2026-12-09).
+> Status (2026-12-29): Android MVP complete. Phases 1–5 are implemented and checked on a device; Phase 6 is partly done (see §7). Items marked **[verify]** depend on third-party terms that change often.
 > Items marked **[verify]** depend on third-party terms that change often and must be re-checked against the live docs before the feature ships.
 
 ---
@@ -341,3 +341,23 @@ Before any screen code is written: `mobile-ui-psychology` (structure and trust m
 | 6 Release | App Store review of the Apple Music permission and background-audio use | Request the Apple Music permission only when the user picks that source; background audio only while local playback is active |
 | 5 Immersive | OLED burn-in on a static frame | Shift lyrics by 1–4 dp every ~3 min (random walk, animated over 2 s); optional dim after N min of pause |
 | 5 Battery | Always-on display | Zero per-frame work when idle; no live blur; clock ticks once per minute |
+
+---
+
+## 7. Implementation status
+
+| Phase | State | Notes |
+|---|---|---|
+| 1 Foundation & UI | ✅ Done | Onboarding, Home, Display, photo import; Windows long-path build fix (`plugins/`) |
+| 2 Lyrics engine | ✅ Done | `services/lyrics`: parser, sync (single timer, no per-frame loop), library, per-song offset |
+| 3 Customization | ✅ Done | Customize screen: drag, typography, colour, shadow, backdrop, spacing, width; Synced / Highlighted / Manual modes; photo fit, pinch-zoom, pan, brightness, blur; built-in and saved presets |
+| 4 Music | ✅ Android · ⚠️ iOS | Local files (both platforms); Android now-playing via `modules/afterglow-media-sessions`. Apple Music module not built; Spotify SDK deliberately not integrated (§1.2) |
+| 5 Immersive | ✅ Done | Auto-hide (configurable), tap to reveal, keep-awake, hidden system bars, clock/date, OLED burn-in drift, last song restored on launch |
+| 6 Testing & release | ⚠️ Partial | 51 unit tests; Android emulator and OnePlus QA with duet. Not done: iOS device run, real Spotify/YouTube Music session, release signing |
+
+### Decisions made during implementation
+- **Photo framing** is stored per photo as zoom 1–4 plus pan −1..1 of the room the zoom leaves (`services/display/framing.ts`), so it survives rotation and different screen sizes.
+- **Lyrics position** is stored as fractions (block centre x, block bottom y) and rendered as a transform driven by shared values, so dragging runs on the UI thread and never jumps on release. The block is clamped inside the frame and below the clock.
+- **Display style** lives in MMKV (`display.style.v1`) and is sanitised on read; saved presets live in SQLite (migration v3).
+- The image import copies screen-sized derivatives into app storage (§5.3), so removing a photo from the gallery never breaks the frame.
+

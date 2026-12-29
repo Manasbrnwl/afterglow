@@ -37,6 +37,19 @@ class LocalProvider implements MusicProvider {
   }
 
   async playQueue(tracks: LocalTrack[], startIndex: number): Promise<void> {
+    await this.ensureAudioMode();
+    this.queue = tracks;
+    this.load(startIndex, true);
+  }
+
+  /** Load a queue without playing (restoring the last song after a restart). */
+  async prepareQueue(tracks: LocalTrack[], startIndex: number): Promise<void> {
+    await this.ensureAudioMode();
+    this.queue = tracks;
+    this.load(startIndex, false);
+  }
+
+  private async ensureAudioMode(): Promise<void> {
     if (!this.audioModeReady) {
       await setAudioModeAsync({
         shouldPlayInBackground: true,
@@ -45,8 +58,6 @@ class LocalProvider implements MusicProvider {
       });
       this.audioModeReady = true;
     }
-    this.queue = tracks;
-    this.load(startIndex, true);
   }
 
   async play(): Promise<void> {

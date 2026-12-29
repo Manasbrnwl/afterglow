@@ -2,7 +2,9 @@ import {
   Fraunces_300Light,
   Fraunces_300Light_Italic,
   Fraunces_400Regular,
+  Fraunces_400Regular_Italic,
   Fraunces_600SemiBold,
+  Fraunces_600SemiBold_Italic,
 } from '@expo-google-fonts/fraunces';
 import { Manrope_500Medium, Manrope_700Bold } from '@expo-google-fonts/manrope';
 import { useFonts } from 'expo-font';
@@ -14,6 +16,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useBackgroundStore } from '@/store/backgroundStore';
+import { useDisplayStore } from '@/store/displayStore';
 import { useLibraryStore } from '@/store/libraryStore';
 import { useLyricsStore } from '@/store/lyricsStore';
 import { initPlayback, usePlaybackStore } from '@/store/playbackStore';
@@ -26,7 +29,9 @@ export default function RootLayout() {
     Fraunces_300Light,
     Fraunces_300Light_Italic,
     Fraunces_400Regular,
+    Fraunces_400Regular_Italic,
     Fraunces_600SemiBold,
+    Fraunces_600SemiBold_Italic,
     Manrope_500Medium,
     Manrope_700Bold,
   });
@@ -35,6 +40,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     load();
+    useDisplayStore.getState().load();
     useLibraryStore.getState().load();
     useLyricsStore.getState().loadLibrary();
     initPlayback();
@@ -65,6 +71,8 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="music" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="customize" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen
             name="display"
             options={{

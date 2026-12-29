@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationBar } from 'expo-navigation-bar';
@@ -9,7 +8,6 @@ import Animated, {
   Easing,
   FadeIn,
   FadeOut,
-  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withTiming,
@@ -17,10 +15,14 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PressableScale } from '@/components/common/PressableScale';
-import { LyricsOverlay } from '@/components/lyrics/LyricsOverlay';
+import { BackgroundLayer } from '@/components/dashboard/BackgroundLayer';
+import { Clock } from '@/components/dashboard/Clock';
+import { LyricsLayer } from '@/components/lyrics/LyricsLayer';
 import { TransportControls } from '@/components/music/TransportControls';
+import { useBurnInShift } from '@/hooks/useBurnInShift';
 import { useLyricIndex } from '@/hooks/useLyricIndex';
 import { selectActiveImage, useBackgroundStore } from '@/store/backgroundStore';
+import { useDisplayStore } from '@/store/displayStore';
 import { useLyricsStore } from '@/store/lyricsStore';
 import { usePlaybackStore } from '@/store/playbackStore';
 import { color, font, motion, radius, space, type } from '@/theme/tokens';
@@ -51,6 +53,9 @@ export function DisplayScreen() {
   const landscape = width > height;
   const reduceMotion = useReducedMotion();
   const image = useBackgroundStore(selectActiveImage);
+  const style = useDisplayStore((s) => s.style);
+  const frame = useDisplayStore((s) => s.frame);
+  const burnIn = useBurnInShift(frame.burnIn);
 
   const sourceId = usePlaybackStore((s) => s.sourceId);
   const snapshot = usePlaybackStore((s) => s.current.snapshot);
@@ -66,13 +71,14 @@ export function DisplayScreen() {
   const [controls, setControls] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
   const [panelHeight, setPanelHeight] = useState(0);
+  const [infoBottom, setInfoBottom] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // While controls are open, lift the lyrics clear of the panel; settle back
   // when they hide. Transform only (no layout pass), 220 ms ease-out.
-  const lyricsBottom = insets.bottom + (landscape ? 72 : 168);
+  const pad = Math.round(Math.min(width, height) * 0.05);
+  const lyricsBottom = Math.max(pad, (1 - style.lyrics.y) * height);
   const lift = useSharedValue(0);
-  const liftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: lift.get() }] }));
   useEffect(() => {
     const target = controls ? -Math.max(0, panelHeight + space.md - lyricsBottom) : 0;
     lift.set(
@@ -90,16 +96,19 @@ export function DisplayScreen() {
    * lyric timing, then watching a line or two), give them longer before it
    * goes, so the next tap adjusts instead of just re-revealing the controls.
    */
-  const scheduleHide = useCallback((afterInteraction = false) => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(
-      () => {
-        setControls(false);
-        setNotice(null);
-      },
-      afterInteraction ? motion.controlsLingerMs : motion.controlsAutoHideMs,
-    );
-  }, []);
+  const scheduleHide = useCallback(
+    (afterInteraction = false) => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(
+        () => {
+          setControls(false);
+          setNotice(null);
+        },
+        afterInteraction ? Math.max(motion.controlsLingerMs, frame.autoHideMs) : frame.autoHideMs,
+      );
+    },
+    [frame.autoHideMs],
+  );
 
   useEffect(() => {
     scheduleHide();
@@ -122,7 +131,6 @@ export function DisplayScreen() {
   };
 
   const track = snapshot.track;
-  const fontSize = Math.round(Math.min(width, height) / (landscape ? 15 : 13.5));
   const fadeIn = reduceMotion ? undefined : FadeIn.duration(motion.controlsFadeMs);
   const fadeOut = reduceMotion
     ? undefined
@@ -139,45 +147,60 @@ export function DisplayScreen() {
       {/* Android: keep the navigation bar hidden while this screen is mounted. */}
       <NavigationBar hidden />
       {image ? (
-        <Image
-          source={{ uri: image.fileUri }}
-          placeholder={{ uri: image.blurUri }}
-          recyclingKey={image.id}
-          contentFit="cover"
-          transition={motion.imageCrossfadeMs}
-          style={StyleSheet.absoluteFill}
-        />
+        <BackgroundLayer image={image} frameW={width} frameH={height} photo={style.photo} />
       ) : (
         <View style={styles.empty}>
           <Text style={styles.emptyText}>No photo selected.</Text>
         </View>
       )}
 
-      {lyrics ? (
-        <>
-          {/* Readability scrim behind the lyrics, whatever the photo. */}
-          <LinearGradient
-            colors={['transparent', 'rgba(5,4,8,0.55)']}
-            locations={[0.35, 1]}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
+      {lyrics && style.lyrics.backdrop === 0 ? (
+        /* Readability scrim behind the lyrics, whatever the photo. */
+        <LinearGradient
+          colors={['transparent', 'rgba(5,4,8,0.5)']}
+          locations={[0.35, 1]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
+
+      <Animated.View style={[StyleSheet.absoluteFill, burnIn]} pointerEvents="box-none">
+        {lyrics ? (
+          <LyricsLayer
+            lyrics={lyrics}
+            index={index}
+            style={style.lyrics}
+            frameW={width}
+            frameH={height}
+            lift={lift}
+            interactive={lyrics.kind === 'plain' || style.lyrics.mode === 'manual'}
+            topInset={frame.clock || (frame.trackInfo && track) ? infoBottom + space.lg : 0}
           />
-          <Animated.View
-            pointerEvents={lyrics.kind === 'plain' ? 'auto' : 'none'}
+        ) : null}
+        {frame.clock || (frame.trackInfo && track) ? (
+          <View
+            pointerEvents="none"
+            onLayout={(e) => setInfoBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}
             style={[
-              styles.lyrics,
+              styles.info,
               {
+                top: insets.top + 76,
                 left: insets.left + space.xl,
                 right: insets.right + space.xl,
-                bottom: lyricsBottom,
               },
-              liftStyle,
             ]}
           >
-            <LyricsOverlay lyrics={lyrics} index={index} fontSize={fontSize} />
-          </Animated.View>
-        </>
-      ) : null}
+            {frame.clock ? (
+              <Clock size={Math.round(Math.min(width, height) / (landscape ? 8 : 6.5))} />
+            ) : null}
+            {frame.trackInfo && track ? (
+              <Text style={styles.infoTrack} numberOfLines={1}>
+                {[track.title, track.artist].filter(Boolean).join(' · ')}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+      </Animated.View>
 
       {controls ? (
         <Animated.View
@@ -281,7 +304,14 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyText: { ...type.body, color: color.textSecondary },
-  lyrics: { position: 'absolute' },
+  info: { position: 'absolute', gap: space.xs },
+  infoTrack: {
+    ...type.caption,
+    color: 'rgba(244,241,236,0.85)',
+    textShadowColor: 'rgba(0,0,0,0.55)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
+  },
   top: { flexDirection: 'row', justifyContent: 'space-between' },
   pill: {
     minHeight: 44,

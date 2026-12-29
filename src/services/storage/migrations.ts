@@ -18,4 +18,22 @@ export const migrations: readonly string[] = [
      created_at     INTEGER NOT NULL
    );
    CREATE INDEX IF NOT EXISTS idx_images_last_used ON images(last_used_at DESC);`,
+  // v2: local music library + lyrics library
+  `CREATE TABLE IF NOT EXISTS tracks (
+     id          TEXT PRIMARY KEY NOT NULL,
+     title       TEXT NOT NULL,
+     artist      TEXT,
+     file_uri    TEXT NOT NULL,
+     duration_ms INTEGER,
+     created_at  INTEGER NOT NULL
+   );
+   CREATE TABLE IF NOT EXISTS lyrics (
+     id             TEXT PRIMARY KEY NOT NULL,
+     track_key      TEXT NOT NULL UNIQUE,
+     title          TEXT NOT NULL,
+     artist         TEXT,
+     raw            TEXT NOT NULL,
+     user_offset_ms INTEGER NOT NULL DEFAULT 0,
+     created_at     INTEGER NOT NULL
+   );`,
 ];

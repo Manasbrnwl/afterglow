@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import {
   deleteImageFiles,
+  rotateImageFiles,
   imageFileExists,
   pickAndImportImage,
 } from '@/services/images/imageImport';
@@ -20,6 +21,9 @@ interface BackgroundState {
   setActive: (id: string) => void;
   remove: (id: string) => void;
   setFraming: (id: string, fit: ImageFit, transform: ImageTransform) => void;
+  rotating: boolean;
+  /** Rotate a photo 90° clockwise (for photos stored sideways). */
+  rotate: (id: string) => Promise<boolean>;
 }
 
 export const useBackgroundStore = create<BackgroundState>((set, get) => ({
@@ -75,9 +79,27 @@ export const useBackgroundStore = create<BackgroundState>((set, get) => ({
     set((s) => ({ images: s.images.map((i) => (i.id === id ? { ...i, fit, transform } : i)) }));
   },
 
+  rotating: false,
+  rotate: async (id) => {
+    const img = get().images.find((i) => i.id === id);
+    if (!img || get().rotating) return false;
+    set({ rotating: true });
+    try {
+      const rotated = await rotateImageFiles(img);
+      imageRepository.replaceFiles(rotated);
+      set((s) => ({ images: s.images.map((i) => (i.id === id ? rotated : i)) }));
+      return true;
+    } catch {
+      return false;
+    } finally {
+      set({ rotating: false });
+    }
+  },
+
   remove: (id) => {
+    const img = get().images.find((i) => i.id === id);
     imageRepository.remove(id);
-    deleteImageFiles(id);
+    deleteImageFiles(id, img ? [img.fileUri, img.thumbUri, img.blurUri] : []);
     set((s) => {
       const images = s.images.filter((i) => i.id !== id);
       const activeId = s.activeId === id ? (images[0]?.id ?? null) : s.activeId;

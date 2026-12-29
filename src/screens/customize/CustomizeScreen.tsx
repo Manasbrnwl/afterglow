@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -66,6 +67,9 @@ export function CustomizeScreen() {
   const image = useBackgroundStore(selectActiveImage);
   const setFraming = useBackgroundStore((s) => s.setFraming);
   const importFromGallery = useBackgroundStore((s) => s.importFromGallery);
+  const rotatePhoto = useBackgroundStore((s) => s.rotate);
+  const rotating = useBackgroundStore((s) => s.rotating);
+  const [photoNote, setPhotoNote] = useState<string | null>(null);
 
   const [tab, setTab] = useState<Tab>('text');
   const [presetName, setPresetName] = useState('');
@@ -311,6 +315,33 @@ export function CustomizeScreen() {
                 { value: 'blurred', label: 'Blurred edges' },
               ]}
             />
+            <View style={styles.inline}>
+              <Text style={[styles.help, styles.flex]}>
+                Sideways? Some gallery apps rotate photos in a way other apps can’t see.
+              </Text>
+              <PressableScale
+                onPress={async () => {
+                  setPhotoNote(null);
+                  const ok = await rotatePhoto(image.id);
+                  if (!ok) setPhotoNote('That photo couldn’t be rotated. Try again.');
+                }}
+                disabled={rotating}
+                accessibilityRole="button"
+                accessibilityLabel="Rotate photo 90 degrees clockwise"
+                accessibilityState={{ busy: rotating }}
+                style={styles.rotate}
+              >
+                {rotating ? (
+                  <ActivityIndicator color={color.text} />
+                ) : (
+                  <>
+                    <Ionicons name="refresh" size={18} color={color.text} />
+                    <Text style={styles.rotateText}>Rotate</Text>
+                  </>
+                )}
+              </PressableScale>
+            </View>
+            {photoNote ? <Text style={styles.help}>{photoNote}</Text> : null}
             <Slider
               label="Brightness"
               value={style.photo.brightness}
@@ -510,6 +541,18 @@ const styles = StyleSheet.create({
   presetOn: { borderColor: color.action },
   presetName: { ...type.label, color: color.text, flex: 1 },
   presetKind: { ...type.caption, color: color.textSecondary },
+  rotate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xs,
+    minHeight: 44,
+    minWidth: 112,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: color.surfaceRaised,
+  },
+  rotateText: { fontFamily: font.uiStrong, fontSize: 15, color: color.text },
   saveRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   input: {
     flex: 1,
